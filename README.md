@@ -1,6 +1,6 @@
 # kaiHEN catalog
 
-A list of [kaiHEN](https://github.com/ouncebrew/kaihen) forks and plugins for Switch 2. [KaiHEN Manager](https://github.com/kusan-reveur/kaihen-manager) reads it from version 2.9.0 on, so a new entry appears in the app without an update of the app.
+A list of [kaiHEN](https://github.com/ouncebrew/kaihen) forks and plugins for Switch 2. [KaiHEN Manager](https://github.com/kusan-reveur/kaihen-manager) reads it from version 3.0.0 on, so a new entry appears in the app without an update of the app.
 
 > [!IMPORTANT]
 > **We did not make what is listed here, and are not affiliated with its authors or with kaiHEN.** The list has only names, links and short texts. The files come from the releases of each project. An entry here does not mean that we have checked a project's code: a kaiHEN or a plugin can do anything on your console, and using one is at your own risk.
