@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "kaihen": [
+    {
+      "repository": "ouncebrew/kaihen",
+      "about": "The official kaiHEN"
+    },
+    {
+      "repository": "SeanHeuc/kaihen"
+    },
+    {
+      "repository": "Ben216k/kaihen",
+      "about": "LayeredFS for system programs and applets too, and crash reports"
+    }
+  ],
+  "plugins": [
+    {
+      "plugin": "switch-discord-activity",
+      "name": "Discord Activity",
+      "author": "Pyro1992",
+      "repository": "Pyro1992/switch2-discord-activity",
+      "file": "switch-discord-activity-switch2-*.zip",
+      "also": [
+        "switch/switch-discord-activity/",
+        "switch/.overlays/switch-discord-activity.ovl"
+      ],
+      "about": "Shows your game as your Discord status",
+      "after": "Open Discord Activity in hbmenu to log in",
+      "warning": "It gets game names and icons from Nintendo's web store, also when your DNS blocks Nintendo, and can upload icons to a public image site."
+    }
+  ]
+}
