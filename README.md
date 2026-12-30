@@ -24,7 +24,7 @@ Is it yours, and you do not want it here? Say so, and it goes.
 | Key | |
 | --- | --- |
 | `plugin` | Its folder's name in `/kaihen/plugins` |
-| `app` | For an app instead: it is installed as `/switch/APP/APP.nro`, and an update goes there. From version 3.3.1 on, KaiHEN Manager also finds one as `/switch/FILE`, and offers to move it |
+| `app` | For an app instead: it is installed as `/switch/APP/APP.nro`, or, from version 3.3.1 on, updated where the user has put it: `/switch/APP.nro`, or either place with the name of `file` |
 | `name`, `author`, `repository` | Its name for people, who makes it, and `OWNER/NAME` |
 | `file` | The release's `.zip` or `.nso`, or `.nro` for an app. One `*` stands for any text |
 | `also` | Optional, not for apps: files and `folders/` in the zip outside the plugin's folder, only below `switch/`. The app refuses a zip with anything else |
