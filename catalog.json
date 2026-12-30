@@ -40,5 +40,17 @@
       "after": "Open Discord Activity in hbmenu to log in",
       "warning": "It gets game names and icons from Nintendo's web store, also when your DNS blocks Nintendo, and can upload icons to a public image site."
     }
+  ],
+  "loaders": [
+    {
+      "app": "civ-autoloader",
+      "name": "Civ-Autoloader",
+      "author": "SeanHeuc",
+      "repository": "SeanHeuc/civ-autoloader",
+      "file": "Civ-Autoloader-S2.nro",
+      "about": "Only updates a Civ VII loader you have",
+      "after": "To update: hold R on a game, open it in hbmenu",
+      "warning": "It cannot do a first installation. Check in the notes that the new loader supports your kaiHEN: otherwise you may need a computer to start it again. Its page warns of a small risk of a brick. Open the app then to install the loader."
+    }
   ]
 }
