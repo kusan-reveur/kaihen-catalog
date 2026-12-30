@@ -20,8 +20,8 @@
       "author": "Rodpad",
       "repository": "Rodpad/SW2Transfer",
       "file": "sw2transfer.nro",
-      "about": "File transfer with any web browser",
-      "after": "Open it to see the address for your browser",
+      "about": "File transfer with your web browser",
+      "after": "Open it for the address. Uploads fail in Safari",
       "warning": "Set a password in it: until then, anyone on your network can change and delete the files on your SD card while it is open."
     }
   ],
