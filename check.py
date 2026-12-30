@@ -19,13 +19,15 @@ CATALOG = pathlib.Path(__file__).with_name("catalog.json")
 MAX_SIZE = 0xFFFF
 MAX_KAIHEN, MAX_PLUGINS, MAX_ALSO = 16, 32, 8
 REPOSITORY = re.compile(r"[A-Za-z0-9-]{1,39}/(?!\.+$)[A-Za-z0-9._-]{1,100}")
-PLUGIN = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]{0,62}")
+NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]*")
+LONGEST = {"plugin": 63, "app": 56}
+ENDS = {"plugin": (".zip", ".nso"), "app": ".nro"}
 PLACE = re.compile(r"[A-Za-z0-9._ -]+")
 # The most bytes that a text can have. The app takes longer ones, but its list cuts them off.
 TEXTS = {"name": 39, "author": 39, "about": 40, "after": 48, "warning": 239}
 ABOUT_KAIHEN = 70
-# KaiHEN Manager installs Ultrahand itself, and kaiHEN has a LayeredFS of its own.
-TAKEN = {"nx-ovlloader", "layeredfs"}
+# KaiHEN Manager installs Ultrahand and Sphaira itself, and kaiHEN has a LayeredFS of its own.
+TAKEN = {"plugin": {"nx-ovlloader", "layeredfs"}, "app": {"sphaira"}}
 problems = []
 
 
@@ -47,7 +49,7 @@ def check_keys(where, entry, needed, optional):
             return False
     for key in TEXTS.keys() & entry.keys():
         text = entry[key]
-        limit = ABOUT_KAIHEN if key == "about" and "plugin" not in needed else TEXTS[key]
+        limit = ABOUT_KAIHEN if key == "about" and "name" not in needed else TEXTS[key]
         if len(text.encode()) > limit:
             problem(where, f'"{key}" is longer than {limit} bytes')
         if not text.isprintable() or text != text.strip():
@@ -82,26 +84,34 @@ def check_format(catalog):
         problem("catalog.json", f"is larger than {MAX_SIZE} bytes")
     if catalog.get("format") != 1:
         problem("catalog.json", '"format" is not 1')
-    for key in catalog.keys() - {"format", "kaihen", "plugins"}:
+    for key in catalog.keys() - {"format", "kaihen", "apps", "plugins"}:
         problem("catalog.json", f'has an unknown "{key}"')
-    kaihen, plugins = catalog.get("kaihen", []), catalog.get("plugins", [])
-    if len(kaihen) > MAX_KAIHEN or len(plugins) > MAX_PLUGINS:
-        problem("catalog.json", f"has more than {MAX_KAIHEN} kaiHENs or {MAX_PLUGINS} plugins")
+    kaihen, apps, plugins = (catalog.get(key, []) for key in ("kaihen", "apps", "plugins"))
+    if len(kaihen) > MAX_KAIHEN or len(apps) + len(plugins) > MAX_PLUGINS:
+        problem("catalog.json",
+                f"has more than {MAX_KAIHEN} kaiHENs, or {MAX_PLUGINS} apps and plugins")
     good_kaihen = [entry for i, entry in enumerate(kaihen)
                    if check_keys(f"kaihen {i + 1}", entry, {"repository"}, {"about"})]
     check_unique("kaihen", [entry["repository"] for entry in good_kaihen])
+    return good_kaihen, check_entries("app", apps), check_entries("plugin", plugins)
+
+
+def check_entries(kind, entries):
     good = []
-    for i, entry in enumerate(plugins):
-        where = entry.get("plugin", f"plugin {i + 1}") if isinstance(entry, dict) else f"plugin {i + 1}"
-        if not check_keys(where, entry, {"plugin", "name", "author", "repository", "file", "about"},
-                          {"also", "after", "warning"}):
+    for i, entry in enumerate(entries):
+        where = entry.get(kind, f"{kind} {i + 1}") if isinstance(entry, dict) else f"{kind} {i + 1}"
+        if not check_keys(where, entry, {kind, "name", "author", "repository", "file", "about"},
+                          {"after", "warning"} | ({"also"} if kind == "plugin" else set())):
             continue
-        if not PLUGIN.fullmatch(entry["plugin"]) or entry["plugin"].lower() in TAKEN:
-            problem(where, '"plugin" cannot be a plugin\'s name')
+        name = entry[kind]
+        if not NAME.fullmatch(name) or len(name) > LONGEST[kind] or name.lower() in TAKEN[kind] or \
+                (kind == "app" and name.lower().startswith("kaihen-manager")):
+            problem(where, f'"{kind}" cannot be the name of one')
         file = entry["file"]
-        if file.count("*") > 1 or not file.endswith((".zip", ".nso")) or "/" in file or \
+        if file.count("*") > 1 or not file.endswith(ENDS[kind]) or "/" in file or \
                 len(file.encode()) > 127:
-            problem(where, '"file" must be a name with at most one *, which ends with .zip or .nso')
+            problem(where, '"file" must be a name with at most one *, which ends with ' +
+                    " or ".join([ENDS[kind]] if kind == "app" else ENDS[kind]))
         also = entry.get("also", [])
         if not isinstance(also, list) or len(also) > MAX_ALSO:
             problem(where, f'"also" is no list of at most {MAX_ALSO} places')
@@ -109,8 +119,8 @@ def check_format(catalog):
         for place in also:
             check_place(where, place)
         good.append(entry)
-    check_unique("plugins", [entry["plugin"] for entry in good])
-    return good_kaihen, good
+    check_unique(kind + "s", [entry[kind] for entry in good])
+    return good
 
 
 def fits(pattern, name):
@@ -181,9 +191,9 @@ def main():
     arguments = sys.argv[1:]
     if arguments not in ([], ["--github"]) and not (len(arguments) == 3 and arguments[0] == "--zip"):
         sys.exit(__doc__)
-    kaihen, plugins = check_format(json.loads(CATALOG.read_text(encoding="utf-8")))
+    kaihen, apps, plugins = check_format(json.loads(CATALOG.read_text(encoding="utf-8")))
     if arguments == ["--github"]:
-        check_github(kaihen, plugins)
+        check_github(kaihen, apps + plugins)
     elif arguments:
         entry = next((e for e in plugins if e["plugin"] == arguments[1]), None)
         if not entry:
@@ -191,7 +201,7 @@ def main():
         check_zip(entry, arguments[2])
     for text in problems:
         print("PROBLEM", text)
-    print(f"{len(kaihen)} kaiHENs, {len(plugins)} plugins, {len(problems)} problems")
+    print(f"{len(kaihen)} kaiHENs, {len(apps)} apps, {len(plugins)} plugins, {len(problems)} problems")
     sys.exit(bool(problems))
 
 

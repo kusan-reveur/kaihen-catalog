@@ -13,6 +13,18 @@
       "about": "LayeredFS for system programs and applets too, and crash reports"
     }
   ],
+  "apps": [
+    {
+      "app": "sw2transfer",
+      "name": "SW2Transfer",
+      "author": "Rodpad",
+      "repository": "Rodpad/SW2Transfer",
+      "file": "sw2transfer.nro",
+      "about": "File transfer with any web browser",
+      "after": "Open it to see the address for your browser",
+      "warning": "Set a password in it: until then, anyone on your network can change and delete the files on your SD card while it is open."
+    }
+  ],
   "plugins": [
     {
       "plugin": "switch-discord-activity",
