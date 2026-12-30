@@ -84,19 +84,16 @@ def check_format(catalog):
         problem("catalog.json", f"is larger than {MAX_SIZE} bytes")
     if catalog.get("format") != 1:
         problem("catalog.json", '"format" is not 1')
-    for key in catalog.keys() - {"format", "kaihen", "apps", "plugins", "loaders"}:
+    for key in catalog.keys() - {"format", "kaihen", "apps", "plugins"}:
         problem("catalog.json", f'has an unknown "{key}"')
-    kaihen, apps, plugins, loaders = (catalog.get(key, [])
-                                      for key in ("kaihen", "apps", "plugins", "loaders"))
-    if len(kaihen) > MAX_KAIHEN or len(apps) + len(plugins) + len(loaders) > MAX_PLUGINS:
+    kaihen, apps, plugins = (catalog.get(key, []) for key in ("kaihen", "apps", "plugins"))
+    if len(kaihen) > MAX_KAIHEN or len(apps) + len(plugins) > MAX_PLUGINS:
         problem("catalog.json",
-                f"has more than {MAX_KAIHEN} kaiHENs, or {MAX_PLUGINS} apps, plugins and loaders")
+                f"has more than {MAX_KAIHEN} kaiHENs, or {MAX_PLUGINS} apps and plugins")
     good_kaihen = [entry for i, entry in enumerate(kaihen)
                    if check_keys(f"kaihen {i + 1}", entry, {"repository"}, {"about"})]
     check_unique("kaihen", [entry["repository"] for entry in good_kaihen])
-    good_apps, good_loaders = check_entries("app", apps), check_entries("app", loaders)
-    check_unique("apps and loaders", [entry["app"] for entry in good_apps + good_loaders])
-    return good_kaihen, good_apps, check_entries("plugin", plugins), good_loaders
+    return good_kaihen, check_entries("app", apps), check_entries("plugin", plugins)
 
 
 def check_entries(kind, entries):
@@ -123,6 +120,8 @@ def check_entries(kind, entries):
             check_place(where, place)
         good.append(entry)
     check_unique(kind + "s", [entry[kind] for entry in good])
+    if kind == "app":  # The app also finds one by this name.
+        check_unique("files of apps", [entry["file"] for entry in good])
     return good
 
 
@@ -194,9 +193,9 @@ def main():
     arguments = sys.argv[1:]
     if arguments not in ([], ["--github"]) and not (len(arguments) == 3 and arguments[0] == "--zip"):
         sys.exit(__doc__)
-    kaihen, apps, plugins, loaders = check_format(json.loads(CATALOG.read_text(encoding="utf-8")))
+    kaihen, apps, plugins = check_format(json.loads(CATALOG.read_text(encoding="utf-8")))
     if arguments == ["--github"]:
-        check_github(kaihen, apps + plugins + loaders)
+        check_github(kaihen, apps + plugins)
     elif arguments:
         entry = next((e for e in plugins if e["plugin"] == arguments[1]), None)
         if not entry:
@@ -204,8 +203,7 @@ def main():
         check_zip(entry, arguments[2])
     for text in problems:
         print("PROBLEM", text)
-    print(f"{len(kaihen)} kaiHENs, {len(apps)} apps, {len(plugins)} plugins, {len(loaders)} loaders, "
-          f"{len(problems)} problems")
+    print(f"{len(kaihen)} kaiHENs, {len(apps)} apps, {len(plugins)} plugins, {len(problems)} problems")
     sys.exit(bool(problems))
 
 
