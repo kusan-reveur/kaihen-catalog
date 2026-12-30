@@ -33,7 +33,7 @@ Is it yours, and you do not want it here? Say so, and it goes.
 | `after` | Optional: what to do after the installation, up to 48 characters, without a period. Not that one can open it |
 | `warning` | Optional: what to know before, such as which servers it talks to |
 
-`tips` are lines for the app's Info screen, at most 5 for each app or plugin, such as where an app has a setting: `for` (the `name` of what it is about, or Sphaira or Ultrahand), `title`, `text` of up to 95 characters, and optionally `plugin`, to also show whether that one is installed.
+`tips` are lines for the app's Info screen, at most 5 for each app or plugin and 4 for Sphaira, such as where an app has a setting: `for` (the `name` of what it is about, or Sphaira or Ultrahand), `title`, `text` of up to 95 characters, and optionally `plugin`, to also show whether that one is installed.
 
 Ignore keys and sections that you do not know, and the whole file if `format` is not 1.
 

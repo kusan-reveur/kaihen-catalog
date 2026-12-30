@@ -27,7 +27,7 @@ PLACE = re.compile(r"[A-Za-z0-9._ -]+")
 TEXTS = {"name": 39, "author": 39, "about": 40, "after": 48, "warning": 239}
 ABOUT_KAIHEN = 70
 MAX_TIPS = 48
-MAX_TIPS_EACH = 5  # The screen has no room for more.
+MAX_TIPS_EACH = 5  # The screen has no room for more, and Sphaira's has a row more.
 TIP_TEXTS = {"for": 39, "title": 39, "text": 95, "plugin": 63}
 # Tips can also be about these, which are not in the list.
 BUILT_IN = {"Sphaira", "Ultrahand"}
@@ -120,9 +120,11 @@ def check_tips(tips, names):
                         "without a period at the end")
         if tip["for"] not in names:
             problem(where, f'"for" is not the name of an app or a plugin: {tip["for"]}')
-        elif sum(isinstance(other, dict) and other.get("for") == tip["for"]
-                 for other in tips[:i]) == MAX_TIPS_EACH:
-            problem(where, f'is one more than the {MAX_TIPS_EACH} that {tip["for"]} can have')
+            continue
+        most = MAX_TIPS_EACH - (tip["for"] == "Sphaira")
+        if sum(isinstance(other, dict) and other.get("for") == tip["for"]
+               for other in tips[:i]) == most:
+            problem(where, f'is one more than the {most} that {tip["for"]} can have')
 
 
 def check_entries(kind, entries):
