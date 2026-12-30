@@ -20,14 +20,15 @@ MAX_SIZE = 0xFFFF
 MAX_KAIHEN, MAX_PLUGINS, MAX_ALSO = 16, 32, 8
 REPOSITORY = re.compile(r"[A-Za-z0-9-]{1,39}/(?!\.+$)[A-Za-z0-9._-]{1,100}")
 NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]*")
-LONGEST = {"plugin": 63, "app": 56}
+LONGEST = {"plugin": 63, "app": 56, "nro": 56}
 ENDS = {"plugin": (".zip", ".nso"), "app": ".nro"}
 PLACE = re.compile(r"[A-Za-z0-9._ -]+")
 # The most bytes that a text can have. The app takes longer ones, but its list cuts them off.
 TEXTS = {"name": 39, "author": 39, "about": 40, "after": 48, "warning": 239}
 ABOUT_KAIHEN = 70
 # KaiHEN Manager installs Ultrahand and Sphaira itself, and kaiHEN has a LayeredFS of its own.
-TAKEN = {"plugin": {"nx-ovlloader", "layeredfs"}, "app": {"sphaira"}}
+TAKEN = {"plugin": {"nx-ovlloader", "layeredfs"}, "app": {"sphaira"},
+         "nro": {"hbmenu.nro", "ounceshell.nro"}}
 problems = []
 
 
@@ -99,14 +100,17 @@ def check_format(catalog):
 def check_entries(kind, entries):
     good = []
     for i, entry in enumerate(entries):
-        where = entry.get(kind, f"{kind} {i + 1}") if isinstance(entry, dict) else f"{kind} {i + 1}"
-        if not check_keys(where, entry, {kind, "name", "author", "repository", "file", "about"},
+        # An app that is one file in /switch has "nro" instead.
+        key = "nro" if kind == "app" and isinstance(entry, dict) and "nro" in entry else kind
+        where = entry.get(key, f"{kind} {i + 1}") if isinstance(entry, dict) else f"{kind} {i + 1}"
+        if not check_keys(where, entry, {key, "name", "author", "repository", "file", "about"},
                           {"after", "warning"} | ({"also"} if kind == "plugin" else set())):
             continue
-        name = entry[kind]
-        if not NAME.fullmatch(name) or len(name) > LONGEST[kind] or name.lower() in TAKEN[kind] or \
-                (kind == "app" and name.lower().startswith("kaihen-manager")):
-            problem(where, f'"{kind}" cannot be the name of one')
+        name = entry[key]
+        if not NAME.fullmatch(name) or len(name) > LONGEST[key] or name.lower() in TAKEN[key] or \
+                (kind == "app" and (name.lower().startswith("kaihen-manager") or
+                                    name.endswith(".nro") != (key == "nro"))):
+            problem(where, f'"{key}" cannot be the name of one')
         file = entry["file"]
         if file.count("*") > 1 or not file.endswith(ENDS[kind]) or "/" in file or \
                 len(file.encode()) > 127:
@@ -119,9 +123,7 @@ def check_entries(kind, entries):
         for place in also:
             check_place(where, place)
         good.append(entry)
-    check_unique(kind + "s", [entry[kind] for entry in good])
-    if kind == "app":  # The app also finds one by this name.
-        check_unique("files of apps", [entry["file"] for entry in good])
+    check_unique(kind + "s", [entry.get("nro") or entry[kind] for entry in good])
     return good
 
 

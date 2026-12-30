@@ -1,6 +1,6 @@
 # kaiHEN catalog
 
-The list of [kaiHEN](https://github.com/ouncebrew/kaihen) forks, plugins and homebrew apps for Switch 2 that [KaiHEN Manager](https://github.com/kusan-reveur/kaihen-manager) shows, from its version 3.0.0 on. Apps need 3.2.0.
+The list of [kaiHEN](https://github.com/ouncebrew/kaihen) forks, plugins and homebrew apps for Switch 2 that [KaiHEN Manager](https://github.com/kusan-reveur/kaihen-manager) shows, from its version 3.0.0 on. Apps need 3.2.0, and those with `nro` 3.3.1.
 
 > [!IMPORTANT]
 > **We did not make what is listed here, and have not checked it.** All of it can do anything on your console. Use it at your own risk.
@@ -24,7 +24,8 @@ Is it yours, and you do not want it here? Say so, and it goes.
 | Key | |
 | --- | --- |
 | `plugin` | Its folder's name in `/kaihen/plugins` |
-| `app` | For an app instead: it is installed as `/switch/APP/APP.nro`, or, from version 3.3.1 on, updated where the user has put it: `/switch/APP.nro`, or either place with the name of `file` |
+| `app` | For an app instead: it is installed as `/switch/APP/APP.nro` |
+| `nro` | For an app that is one file in `/switch`, in the place of `app`: `Name.nro` is installed as `/switch/Name.nro` |
 | `name`, `author`, `repository` | Its name for people, who makes it, and `OWNER/NAME` |
 | `file` | The release's `.zip` or `.nso`, or `.nro` for an app. One `*` stands for any text |
 | `also` | Optional, not for apps: files and `folders/` in the zip outside the plugin's folder, only below `switch/`. The app refuses a zip with anything else |

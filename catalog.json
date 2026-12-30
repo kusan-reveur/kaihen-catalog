@@ -25,7 +25,7 @@
       "warning": "Set a password in it: until then, anyone on your network can change and delete the files on your SD card while it is open."
     },
     {
-      "app": "civ-autoloader",
+      "nro": "Civ-Autoloader-S2.nro",
       "name": "Civ-Autoloader",
       "author": "SeanHeuc",
       "repository": "SeanHeuc/civ-autoloader",
