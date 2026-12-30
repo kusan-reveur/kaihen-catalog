@@ -31,7 +31,8 @@
       "repository": "SeanHeuc/civ-autoloader",
       "file": "Civ-Autoloader-S2.nro",
       "about": "Updates your Civ VII loader",
-      "warning": "It only updates a loader that you have: open the app to do it. First check in its notes that the new loader supports your kaiHEN, or you may need a computer to start it again. Its page warns of a small risk of a brick."
+      "after": "Open it to update your loader",
+      "warning": "Check in its notes that the new loader supports your kaiHEN, or you may need a computer to start it again. Its page warns of a small risk of a brick."
     }
   ],
   "plugins": [
