@@ -29,8 +29,11 @@ ABOUT_KAIHEN = 70
 MAX_TIPS = 48
 MAX_TIPS_EACH = 5  # The screen has no room for more, and Sphaira's has a row more.
 TIP_TEXTS = {"for": 39, "title": 39, "text": 95, "plugin": 63}
-# Tips can also be about these, which are not in the list.
-BUILT_IN = {"Sphaira", "Ultrahand"}
+MAX_AVOID = 32
+AVOID_TEXTS = {"for": 39, "version": 31, "why": 60}
+# Tips and versions to avoid can also be about these, which are not in the list.
+BUILT_IN = {"Sphaira": {"repository": "NaGaa95/sphaira", "file": "sphaira.zip"},
+            "Ultrahand": {"repository": "ppkantorski/Ultrahand-Overlay", "file": "sdout-ounce.zip"}}
 # KaiHEN Manager installs Ultrahand and Sphaira itself, and kaiHEN has a LayeredFS of its own.
 TAKEN = {"plugin": {"nx-ovlloader", "layeredfs"}, "app": {"sphaira"},
          "nro": {"hbmenu.nro", "ounceshell.nro"}}
@@ -90,7 +93,7 @@ def check_format(catalog):
         problem("catalog.json", f"is larger than {MAX_SIZE} bytes")
     if catalog.get("format") != 1:
         problem("catalog.json", '"format" is not 1')
-    for key in catalog.keys() - {"format", "kaihen", "apps", "plugins", "tips"}:
+    for key in catalog.keys() - {"format", "kaihen", "apps", "plugins", "tips", "avoid"}:
         problem("catalog.json", f'has an unknown "{key}"')
     kaihen, apps, plugins = (catalog.get(key, []) for key in ("kaihen", "apps", "plugins"))
     if len(kaihen) > MAX_KAIHEN or len(apps) + len(plugins) > MAX_PLUGINS:
@@ -100,9 +103,9 @@ def check_format(catalog):
                    if check_keys(f"kaihen {i + 1}", entry, {"repository"}, {"about"})]
     check_unique("kaihen", [entry["repository"] for entry in good_kaihen])
     good_apps, good_plugins = check_entries("app", apps), check_entries("plugin", plugins)
-    check_tips(catalog.get("tips", []),
-               BUILT_IN | {entry["name"] for entry in good_apps + good_plugins})
-    return good_kaihen, good_apps, good_plugins
+    names = BUILT_IN.keys() | {entry["name"] for entry in good_apps + good_plugins}
+    check_tips(catalog.get("tips", []), names)
+    return good_kaihen, good_apps, good_plugins, check_avoid(catalog.get("avoid", []), names)
 
 
 def check_tips(tips, names):
@@ -125,6 +128,36 @@ def check_tips(tips, names):
         if sum(isinstance(other, dict) and other.get("for") == tip["for"]
                for other in tips[:i]) == most:
             problem(where, f'is one more than the {most} that {tip["for"]} can have')
+
+
+def check_avoid(avoid, names):
+    good = []
+    if len(avoid) > MAX_AVOID:
+        problem("avoid", f"has more than {MAX_AVOID}")
+    for i, entry in enumerate(avoid):
+        where = f"avoid {i + 1}"
+        if not isinstance(entry, dict) or entry.keys() != AVOID_TEXTS.keys():
+            problem(where, 'needs "for", "version" and "why", and nothing else')
+            continue
+        before = len(problems)
+        for key, text in entry.items():
+            if not isinstance(text, str) or not text or len(text.encode()) > AVOID_TEXTS[key] or \
+                    not text.isprintable() or text != text.strip() or text.endswith("."):
+                problem(where, f'"{key}" must be a line of at most {AVOID_TEXTS[key]} bytes, '
+                        "without a period at the end")
+        if entry["for"] not in names:
+            problem(where, f'"for" is not the name of an app or a plugin: {entry["for"]}')
+        if any((other["for"], bare(other["version"])) == (entry["for"], bare(entry["version"]))
+               for other in good if isinstance(entry["version"], str)):
+            problem(where, f'{entry["for"]} {entry["version"]} is there twice')
+        if len(problems) == before:
+            good.append(entry)
+    return good
+
+
+def bare(tag):
+    """As the app compares them: v1.1.0 is 1.1.0."""
+    return re.sub(r"^[vV](?=[0-9])", "", tag)
 
 
 def check_entries(kind, entries):
@@ -164,7 +197,7 @@ def fits(pattern, name):
     return len(name) >= len(begin) + len(end) and name.startswith(begin) and name.endswith(end)
 
 
-def check_github(kaihen, plugins):
+def check_github(kaihen, plugins, avoid):
     def releases(repository):
         request = urllib.request.Request(
             f"https://api.github.com/repos/{repository}/releases?per_page=20",
@@ -175,6 +208,9 @@ def check_github(kaihen, plugins):
         with urllib.request.urlopen(request, timeout=20) as answer:
             return json.load(answer)
 
+    # The built-in ones only when the list says to avoid a version of them.
+    plugins = plugins + [{"name": name, **entry} for name, entry in BUILT_IN.items()
+                         if any(bad["for"] == name for bad in avoid)]
     for entry, pattern in [(e, "*.zip") for e in kaihen] + [(e, e["file"]) for e in plugins]:
         try:
             found = [(release, asset) for release in releases(entry["repository"])
@@ -186,6 +222,16 @@ def check_github(kaihen, plugins):
             problem(entry["repository"], f"has no release with {pattern}")
             continue
         found.sort(key=lambda item: (not item[0]["prerelease"], item[0]["published_at"]))
+        for bad in [bad for bad in avoid if bad["for"] == entry.get("name")]:
+            good = [item for item in found
+                    if bare(item[0]["tag_name"]) != bare(bad["version"])]
+            if len(good) == len(found):
+                problem(bad["for"], f'has no release {bad["version"]} among the last 20: '
+                        'take it out of "avoid"')
+            found = good
+        if not found:
+            problem(entry["repository"], 'has only releases that are in "avoid"')
+            continue
         release, asset = found[-1]
         if not (asset["digest"] or "").startswith("sha256:"):
             problem(entry["repository"], f'{asset["name"]} has no SHA-256')
@@ -225,9 +271,9 @@ def main():
     arguments = sys.argv[1:]
     if arguments not in ([], ["--github"]) and not (len(arguments) == 3 and arguments[0] == "--zip"):
         sys.exit(__doc__)
-    kaihen, apps, plugins = check_format(json.loads(CATALOG.read_text(encoding="utf-8")))
+    kaihen, apps, plugins, avoid = check_format(json.loads(CATALOG.read_text(encoding="utf-8")))
     if arguments == ["--github"]:
-        check_github(kaihen, apps + plugins)
+        check_github(kaihen, apps + plugins, avoid)
     elif arguments:
         entry = next((e for e in plugins if e["plugin"] == arguments[1]), None)
         if not entry:
@@ -235,7 +281,8 @@ def main():
         check_zip(entry, arguments[2])
     for text in problems:
         print("PROBLEM", text)
-    print(f"{len(kaihen)} kaiHENs, {len(apps)} apps, {len(plugins)} plugins, {len(problems)} problems")
+    print(f"{len(kaihen)} kaiHENs, {len(apps)} apps, {len(plugins)} plugins, "
+          f"{len(avoid)} versions to avoid, {len(problems)} problems")
     sys.exit(bool(problems))
 
 

@@ -1,6 +1,6 @@
 # kaiHEN catalog
 
-The list of [kaiHEN](https://github.com/ouncebrew/kaihen) forks, plugins and homebrew apps for Switch 2 that [KaiHEN Manager](https://github.com/kusan-reveur/kaihen-manager) shows, from its version 3.0.0 on. Apps need 3.2.0, and those with `nro` and `tips` 3.4.0.
+The list of [kaiHEN](https://github.com/ouncebrew/kaihen) forks, plugins and homebrew apps for Switch 2 that [KaiHEN Manager](https://github.com/kusan-reveur/kaihen-manager) shows, from its version 3.0.0 on. Apps need 3.2.0, those with `nro` and `tips` 3.4.0, and `avoid` 3.6.0.
 
 > [!IMPORTANT]
 > **We did not make what is listed here, and have not checked it.** All of it can do anything on your console. Use it at your own risk.
@@ -34,6 +34,8 @@ Is it yours, and you do not want it here? Say so, and it goes.
 | `warning` | Optional: what to know before, such as which servers it talks to |
 
 `tips` are lines for the app's Info screen, at most 5 for each app or plugin and 4 for Sphaira, such as where an app has a setting: `for` (the `name` of what it is about, or Sphaira or Ultrahand), `title`, `text` of up to 95 characters, and optionally `plugin`, to also show whether that one is installed.
+
+`avoid` has versions that do not work, only those whose problem was confirmed. The app offers the newest other one instead, and still lists them with the reason: `for` as in `tips`, `version` (the release's tag) and `why`, up to 60 characters, without a period. A new release is offered by itself, so an entry can stay.
 
 Ignore keys and sections that you do not know, and the whole file if `format` is not 1.
 

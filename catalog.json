@@ -83,5 +83,12 @@
       "title": "Open with",
       "text": "ZL + ZR + Down, or hold C. Change it under Key Combo in its settings"
     }
+  ],
+  "avoid": [
+    {
+      "for": "Discord Activity",
+      "version": "v1.1.10-s2.3",
+      "why": "Stops by itself on kaiHEN 1.0.0"
+    }
   ]
 }
