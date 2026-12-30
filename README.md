@@ -30,7 +30,7 @@ Is it yours, and you do not want it here? Say so, and it goes.
 | `file` | The release's `.zip` or `.nso`, or `.nro` for an app. One `*` stands for any text |
 | `also` | Optional, not for apps: files and `folders/` in the zip outside the plugin's folder, only below `switch/`. The app refuses a zip with anything else |
 | `about` | What it does, up to 40 characters, without a period |
-| `after` | Optional: what to do then, up to 48 characters, without a period |
+| `after` | Optional: what to do after the installation, up to 48 characters, without a period. Not that one can open it |
 | `warning` | Optional: what to know before, such as which servers it talks to |
 
 `tips` are lines for the app's Info screen, at most 5 for each app or plugin, such as where an app has a setting: `for` (the `name` of what it is about, or Sphaira or Ultrahand), `title`, `text` of up to 95 characters, and optionally `plugin`, to also show whether that one is installed.

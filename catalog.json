@@ -21,8 +21,8 @@
       "repository": "Rodpad/SW2Transfer",
       "file": "sw2transfer.nro",
       "about": "File transfer with your web browser",
-      "after": "Open it for the address. Uploads fail in Safari",
-      "warning": "Set a password in it: until then, anyone on your network can change and delete the files on your SD card while it is open."
+      "after": "Uploads fail in Safari",
+      "warning": "Set a password in it. Without one, anyone on your network can change and delete the files on your SD card while it is open."
     },
     {
       "nro": "Civ-Autoloader-S2.nro",
@@ -30,9 +30,8 @@
       "author": "SeanHeuc",
       "repository": "SeanHeuc/civ-autoloader",
       "file": "Civ-Autoloader-S2.nro",
-      "about": "Only updates a Civ VII loader you have",
-      "after": "To install the loader: hold R on a game, open it",
-      "warning": "It cannot do a first installation. Check in the notes that the new loader supports your kaiHEN: otherwise you may need a computer to start it again. Its page warns of a small risk of a brick. Open the app then to install the loader."
+      "about": "Updates your Civ VII loader",
+      "warning": "It only updates a loader that you have: open the app to do it. First check in its notes that the new loader supports your kaiHEN, or you may need a computer to start it again. Its page warns of a small risk of a brick."
     }
   ],
   "plugins": [
@@ -47,7 +46,7 @@
         "switch/.overlays/switch-discord-activity.ovl"
       ],
       "about": "Shows your game as your Discord status",
-      "after": "Open Discord Activity in hbmenu to log in",
+      "after": "Log in with its app",
       "warning": "It gets game names and icons from Nintendo's web store, also when your DNS blocks Nintendo, and can upload icons to a public image site."
     }
   ],
@@ -55,33 +54,33 @@
     {
       "for": "Sphaira",
       "title": "NXlink",
-      "text": "On at first: it takes apps from a computer. To turn it off: press Y, Network, NXlink"
+      "text": "Receives apps from a computer, on by default. Turn it off under Y, Network"
     },
     {
       "for": "SW2Transfer",
       "title": "Password",
-      "text": "Set one before you use it: Password, on its main screen"
+      "text": "None at first. Set one on its main screen"
+    },
+    {
+      "for": "SW2Transfer",
+      "title": "Safari",
+      "text": "Uploads fail in it. Use another browser"
     },
     {
       "for": "SW2Transfer",
       "title": "Background plugin",
-      "text": "Transfers also while the app is closed. To install it: Updates, then Install plugin",
+      "text": "Transfers while the app is closed. Found under Updates",
       "plugin": "sw2transfer"
     },
     {
       "for": "Civ-Autoloader",
-      "title": "Opening it",
-      "text": "Hold R on a game until hbmenu opens, then open Civ-Autoloader there"
-    },
-    {
-      "for": "Civ-Autoloader",
-      "title": "Before you install the loader",
+      "title": "Before an update",
       "text": "Press Y in it for a backup of your save. Its page explains the small risk of a brick"
     },
     {
       "for": "Ultrahand",
-      "title": "Buttons that open it",
-      "text": "ZL + ZR + Down, or hold the C button. To change them: Key Combo in its settings"
+      "title": "Open with",
+      "text": "ZL + ZR + Down, or hold C. Change it under Key Combo in its settings"
     }
   ]
 }
