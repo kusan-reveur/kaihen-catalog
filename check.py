@@ -26,6 +26,10 @@ PLACE = re.compile(r"[A-Za-z0-9._ -]+")
 # The most bytes that a text can have. The app takes longer ones, but its list cuts them off.
 TEXTS = {"name": 39, "author": 39, "about": 40, "after": 48, "warning": 239}
 ABOUT_KAIHEN = 70
+MAX_TIPS = 48
+TIP_TEXTS = {"for": 39, "title": 39, "text": 95, "plugin": 63}
+# Tips can also be about these, which are not in the list.
+BUILT_IN = {"Sphaira", "Ultrahand"}
 # KaiHEN Manager installs Ultrahand and Sphaira itself, and kaiHEN has a LayeredFS of its own.
 TAKEN = {"plugin": {"nx-ovlloader", "layeredfs"}, "app": {"sphaira"},
          "nro": {"hbmenu.nro", "ounceshell.nro"}}
@@ -85,7 +89,7 @@ def check_format(catalog):
         problem("catalog.json", f"is larger than {MAX_SIZE} bytes")
     if catalog.get("format") != 1:
         problem("catalog.json", '"format" is not 1')
-    for key in catalog.keys() - {"format", "kaihen", "apps", "plugins"}:
+    for key in catalog.keys() - {"format", "kaihen", "apps", "plugins", "tips"}:
         problem("catalog.json", f'has an unknown "{key}"')
     kaihen, apps, plugins = (catalog.get(key, []) for key in ("kaihen", "apps", "plugins"))
     if len(kaihen) > MAX_KAIHEN or len(apps) + len(plugins) > MAX_PLUGINS:
@@ -94,7 +98,27 @@ def check_format(catalog):
     good_kaihen = [entry for i, entry in enumerate(kaihen)
                    if check_keys(f"kaihen {i + 1}", entry, {"repository"}, {"about"})]
     check_unique("kaihen", [entry["repository"] for entry in good_kaihen])
-    return good_kaihen, check_entries("app", apps), check_entries("plugin", plugins)
+    good_apps, good_plugins = check_entries("app", apps), check_entries("plugin", plugins)
+    check_tips(catalog.get("tips", []),
+               BUILT_IN | {entry["name"] for entry in good_apps + good_plugins})
+    return good_kaihen, good_apps, good_plugins
+
+
+def check_tips(tips, names):
+    if len(tips) > MAX_TIPS:
+        problem("tips", f"are more than {MAX_TIPS}")
+    for i, tip in enumerate(tips):
+        where = f"tip {i + 1}"
+        if not isinstance(tip, dict) or not {"for", "title", "text"} <= tip.keys() <= TIP_TEXTS.keys():
+            problem(where, 'needs "for", "title" and "text", and can have "plugin"')
+            continue
+        for key, text in tip.items():
+            if not isinstance(text, str) or not text or len(text.encode()) > TIP_TEXTS[key] or \
+                    not text.isprintable() or text != text.strip() or text.endswith("."):
+                problem(where, f'"{key}" must be a line of at most {TIP_TEXTS[key]} bytes, '
+                        "without a period at the end")
+        if tip["for"] not in names:
+            problem(where, f'"for" is not the name of an app or a plugin: {tip["for"]}')
 
 
 def check_entries(kind, entries):

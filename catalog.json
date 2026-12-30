@@ -50,5 +50,38 @@
       "after": "Open Discord Activity in hbmenu to log in",
       "warning": "It gets game names and icons from Nintendo's web store, also when your DNS blocks Nintendo, and can upload icons to a public image site."
     }
+  ],
+  "tips": [
+    {
+      "for": "Sphaira",
+      "title": "NXlink",
+      "text": "On at first: it takes apps from a computer. To turn it off: press Y, Network, NXlink"
+    },
+    {
+      "for": "SW2Transfer",
+      "title": "Password",
+      "text": "Set one before you use it: Password, on its main screen"
+    },
+    {
+      "for": "SW2Transfer",
+      "title": "Background plugin",
+      "text": "Transfers also while the app is closed. To install it: Updates, then Install plugin",
+      "plugin": "sw2transfer"
+    },
+    {
+      "for": "Civ-Autoloader",
+      "title": "Opening it",
+      "text": "Hold R on a game until hbmenu opens, then open Civ-Autoloader there"
+    },
+    {
+      "for": "Civ-Autoloader",
+      "title": "Before you install the loader",
+      "text": "Press Y in it for a backup of your save. Its page explains the small risk of a brick"
+    },
+    {
+      "for": "Ultrahand",
+      "title": "Buttons that open it",
+      "text": "ZL + ZR + Down, or hold the C button. To change them: Key Combo in its settings"
+    }
   ]
 }
