@@ -21,7 +21,6 @@
       "repository": "Rodpad/SW2Transfer",
       "file": "sw2transfer.nro",
       "about": "File transfer with your web browser",
-      "after": "Uploads fail in Safari",
       "warning": "Set a password in it. Without one, anyone on your network can change and delete the files on your SD card while it is open."
     },
     {
@@ -61,11 +60,6 @@
       "for": "SW2Transfer",
       "title": "Password",
       "text": "None at first. Set one on its main screen"
-    },
-    {
-      "for": "SW2Transfer",
-      "title": "Safari",
-      "text": "Uploads fail in it. Use another browser"
     },
     {
       "for": "SW2Transfer",
